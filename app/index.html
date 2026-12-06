@@ -3,8 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#1a73e8">
-  <title>Lead Catcher — GITEX</title>
+  <meta name="theme-color" content="#000000">
+  <title>Catchy — catch every lead at GITEX</title>
+  <meta name="description" content="Catchy: snap or tap a business card, AI fills in the lead, swipe to rank it. Built for GITEX Dubai.">
+  <meta property="og:title" content="Catchy — catch every lead at GITEX">
+  <meta property="og:description" content="Snap or tap a business card, AI fills in the lead, swipe to rank it.">
+  <meta property="og:image" content="/assets/og-card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/brand/catchy-mark.webp">
+  <link rel="apple-touch-icon" href="assets/brand/catchy-mark-180.png">
+  <title>Catchy — catch every lead at GITEX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,8 +23,8 @@
     <!-- Sticky Header -->
     <header class="app-header">
       <div class="header-brand">
-        <span class="brand-mark" aria-hidden="true">LC</span>
-        <h1 class="app-title">Lead Catcher</h1>
+        <img class="brand-logo" src="assets/brand/catchy-mark.webp" alt="" width="36" height="36">
+        <h1 class="app-title"><img class="brand-wordmark" src="assets/brand/catchy-wordmark.webp" alt="Catchy" width="116" height="48"></h1>
       </div>
       <button
         type="button"
@@ -77,6 +88,18 @@
             <label for="upload-input" class="btn btn-secondary btn-lg">
               <span>Upload Photo</span>
             </label>
+            <input
+              type="file"
+              id="upload-input"
+              accept="image/*"
+              class="visually-hidden"
+            >
+          
+            <button type="button" id="nfc-read-btn" class="btn btn-secondary btn-lg">
+              <img class="btn-icon" src="assets/icons/icon-nfc.png" alt="" width="28" height="28">
+              <span data-i18n="scan.nfc">Tap an NFC Card</span>
+            </button>
+            <p id="nfc-read-status" class="nfc-status" role="status" aria-live="polite"></p>
             <input
               type="file"
               id="upload-input"
@@ -322,6 +345,16 @@
           </div>
         </div>
 
+        <button type="button" id="people-open-btn" class="btn btn-secondary btn-lg">
+          <span class="btn-emoji" aria-hidden="true">🦅</span>
+          <span data-i18n="leads.people">Swipe People Here</span>
+        </button>
+
+        <button type="button" id="triage-open-btn" class="btn btn-primary btn-lg">
+          <span class="btn-emoji" aria-hidden="true">👆</span>
+          <span data-i18n="leads.triage">Swipe to Triage</span>
+        </button>
+
         <div id="leads-list" class="leads-list"></div>
 
         <div id="leads-no-matches" class="card empty-state hidden">
@@ -331,7 +364,7 @@
         </div>
 
         <div id="leads-empty-state" class="card empty-state">
-          <div class="empty-icon" aria-hidden="true">🗂️</div>
+          <img class="empty-art" src="assets/icons/empty-leads.png" alt="" width="120" height="120">
           <h3 class="empty-title">No leads captured yet</h3>
           <p class="empty-subtitle">
             Scan your first business card at GITEX to save contacts here.
@@ -339,6 +372,67 @@
           <button type="button" id="empty-scan-btn" class="btn btn-primary btn-lg">
             📷 Scan Your First Card
           </button>
+        </div>
+
+        <div id="leads-export" class="card export-card">
+          <span class="preview-label" data-i18n="leads.export">Export</span>
+          <div class="export-actions">
+            <button type="button" id="export-csv-btn" class="btn btn-secondary" data-i18n="leads.csv">Download CSV</button>
+            <button type="button" id="export-vcf-btn" class="btn btn-secondary" data-i18n="leads.vcf">Download vCards</button>
+          </div>
+        </div>
+
+        <div id="leads-empty-state" class="card empty-state">
+          <img class="empty-art" src="assets/icons/empty-leads.png" alt="" width="120" height="120">
+          <h3 class="empty-title" data-i18n="leads.emptyTitle">No leads captured yet</h3>
+          <p class="empty-subtitle" data-i18n="leads.emptyText">Scan your first business card at GITEX to save contacts here.</p>
+          <button type="button" id="empty-scan-btn" class="btn btn-primary btn-lg" data-i18n="leads.emptyBtn">📷 Scan Your First Card</button>
+        </div>
+      </section>
+
+      <!-- Swipe triage -->
+      <section id="screen-triage" class="screen" aria-labelledby="triage-heading" hidden>
+        <div class="review-header">
+          <button type="button" id="triage-back-btn" class="text-btn" data-i18n="triage.back">← Leads</button>
+          <h2 id="triage-heading" class="screen-title" data-i18n="triage.title">Triage</h2>
+          <span id="triage-count" class="badge"></span>
+        </div>
+        <div id="swipe-deck" class="swipe-deck" aria-live="polite"></div>
+        <div id="triage-done" class="card empty-state hidden">
+          <div class="saqr-anim saqr-anim-sm" aria-hidden="true"></div>
+          <h3 class="empty-title" data-i18n="triage.doneTitle">All caught up</h3>
+          <p class="empty-subtitle" data-i18n="triage.doneText">Your Hot leads are at the top of My Leads.</p>
+          <button type="button" id="triage-finish-btn" class="btn btn-primary btn-lg" data-i18n="triage.doneBtn">View My Leads</button>
+        </div>
+        <div id="swipe-actions" class="swipe-actions">
+          <button type="button" class="swipe-btn swipe-cold" data-swipe="Cold" aria-label="Cold">❄️</button>
+          <button type="button" class="swipe-btn swipe-warm" data-swipe="Warm" aria-label="Warm">☀️</button>
+          <button type="button" class="swipe-btn swipe-hot" data-swipe="Hot" aria-label="Hot">🔥</button>
+        </div>
+        <p class="swipe-legend" data-i18n="triage.legend">← Cold · ↑ Warm · Hot →</p>
+      </section>
+
+      <!-- Me: your own card -->
+      <section id="screen-me" class="screen" aria-labelledby="me-heading" hidden>
+        <h2 id="me-heading" class="screen-title" data-i18n="me.title">My Card</h2>
+        <div id="me-card" class="card me-card">
+          <div class="me-top">
+            <img id="me-photo" class="me-photo" alt="">
+            <div class="me-ident">
+              <strong id="me-name" dir="auto"></strong>
+              <span id="me-role"></span>
+              <span id="me-contact"></span>
+            </div>
+          </div>
+          <div class="me-actions">
+            <button type="button" id="nfc-write-btn" class="btn btn-primary btn-lg">
+              <span class="btn-emoji" aria-hidden="true">📶</span>
+              <span data-i18n="me.nfc">Write My Card to an NFC Tag</span>
+            </button>
+            <button type="button" id="me-share-btn" class="btn btn-secondary" data-i18n="me.share">Share My Card</button>
+            <button type="button" id="me-edit-btn" class="btn btn-ghost">Edit Profile</button>
+          </div>
+          <p id="nfc-write-status" class="nfc-status" role="status" aria-live="polite"></p>
         </div>
       </section>
 
@@ -348,9 +442,19 @@
 
         <form id="settings-form" class="card settings-card" novalidate>
           <div class="form-group">
+            <span class="form-label" data-i18n="settings.language">Language</span>
+            <div class="lang-group" role="group" aria-label="Language">
+              <button type="button" class="lang-btn" data-lang="en">EN</button>
+              <button type="button" class="lang-btn" data-lang="ar">ع</button>
+              <button type="button" class="lang-btn" data-lang="hi">हि</button>
+              <button type="button" class="lang-btn" data-lang="ru">RU</button>
+            </div>
+          </div>
+
+          <div class="form-group">
             <label for="api-key-input" class="form-label">Gemini API Key</label>
             <p class="form-hint">
-              Stored locally in your browser (<code>localStorage</code>) and never sent to any third-party server.
+              Optional: Catchy reads cards with a shared key. Paste your own to scan without limits; it stays in this browser.
             </p>
 
             <div class="input-group">
@@ -430,28 +534,20 @@
       <button
         type="button"
         class="nav-tab active"
-        data-screen="scan"
+        data-screen="scan" data-i18n-aria="nav.scan" aria-label=""
         aria-current="page"
       >
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-          <circle cx="12" cy="13" r="4"></circle>
-        </svg>
+        <img class="nav-img" src="assets/icons/tab-scan.png" alt="" width="34" height="34">
         <span>Scan</span>
       </button>
 
       <button
         type="button"
         class="nav-tab"
-        data-screen="leads"
+        data-screen="leads" data-i18n-aria="nav.leads" aria-label=""
       >
         <span class="nav-icon-wrap">
-          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-            <circle cx="9" cy="7" r="4"></circle>
-            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-          </svg>
+          <img class="nav-img" src="assets/icons/tab-leads.png" alt="" width="34" height="34">
           <span id="nav-leads-badge" class="nav-badge hidden">0</span>
         </span>
         <span>My Leads</span>
@@ -460,19 +556,103 @@
       <button
         type="button"
         class="nav-tab"
-        data-screen="settings"
+        data-screen="me" data-i18n-aria="nav.me" aria-label=""
       >
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-        </svg>
+        <img class="nav-img" src="assets/icons/tab-card.png" alt="" width="34" height="34">
+        <span>My Card</span>
+      </button>
+      <button
+        type="button"
+        class="nav-tab"
+        data-screen="settings" data-i18n-aria="nav.settings" aria-label=""
+      >
+        <img class="nav-img" src="assets/icons/tab-settings.png" alt="" width="34" height="34">
         <span>Settings</span>
       </button>
     </nav>
 
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- First-run onboarding: Saqr the falcon walks you through five quick steps. -->
+    <div id="onboarding" class="onboarding hidden" role="dialog" aria-modal="true" aria-labelledby="onb-title-0">
+      <div class="onb-panel">
+        <div class="onb-top">
+          <div class="onb-dots" aria-hidden="true"><span class="active"></span><span></span><span></span><span></span><span></span></div>
+          <button type="button" class="text-btn" data-onb-skip data-i18n="onb.skip">Skip</button>
+        </div>
+
+        <div class="onb-step" data-step="0">
+          <div class="saqr-anim onb-mascot" role="img" aria-label="Saqr the falcon catching a business card"></div>
+          <div class="onb-bubble">
+            <h2 id="onb-title-0" class="onb-title" data-i18n="onb.0.title">Hey! I'm Saqr 🦅</h2>
+            <p class="onb-text" data-i18n="onb.0.text">I catch every lead at GITEX. Pick your language and let's fly.</p>
+          </div>
+          <div class="lang-group" role="group" aria-label="Language">
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+            <button type="button" class="lang-btn" data-lang="ar">ع</button>
+            <button type="button" class="lang-btn" data-lang="hi">हि</button>
+            <button type="button" class="lang-btn" data-lang="ru">RU</button>
+          </div>
+          <button type="button" class="btn btn-primary btn-lg" data-onb-next data-i18n="onb.next">Next</button>
+        </div>
+
+        <div class="onb-step hidden" data-step="1">
+          <img class="onb-mascot" src="assets/mascot/saqr-scan.webp" alt="" width="220" height="220">
+          <div class="onb-bubble">
+            <h2 class="onb-title" data-i18n="onb.1.title">Snap any card</h2>
+            <p class="onb-text" data-i18n="onb.1.text">English or Arabic. Gemini AI reads it and fills in the contact for you.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-lg" data-onb-next data-i18n="onb.next">Next</button>
+        </div>
+
+        <div class="onb-step hidden" data-step="2">
+          <img class="onb-mascot" src="assets/mascot/saqr-nfc.webp" alt="" width="220" height="220">
+          <div class="onb-bubble">
+            <h2 class="onb-title" data-i18n="onb.2.title">Tap an NFC card</h2>
+            <p class="onb-text" data-i18n="onb.2.text">Hold a smart card to your phone. The lead lands in one tap.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-lg" data-onb-next data-i18n="onb.next">Next</button>
+        </div>
+
+        <div class="onb-step hidden" data-step="3">
+          <img class="onb-mascot" src="assets/mascot/saqr-swipe.webp" alt="" width="220" height="220">
+          <div class="onb-bubble">
+            <h2 class="onb-title" data-i18n="onb.3.title">Swipe to rank</h2>
+            <p class="onb-text" data-i18n="onb.3.text">Right is Hot 🔥, left is Cold ❄️, up is Warm ☀️. Swipe through the people here too.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-lg" data-onb-next data-i18n="onb.next">Next</button>
+        </div>
+
+        <form class="onb-step hidden" data-step="4" id="profile-form" novalidate>
+          <img class="onb-mascot onb-mascot-sm" src="assets/mascot/saqr-hello.webp" alt="" width="150" height="150">
+          <div class="onb-bubble">
+            <h2 class="onb-title" data-i18n="onb.4.title">Your card, in seconds</h2>
+            <p class="onb-text" data-i18n="onb.4.text">Continue with Google, or type it in. People can then tap and save you.</p>
+          </div>
+          <div id="google-btn-slot" class="google-slot"></div>
+          <p id="google-status" class="onb-note" role="status" aria-live="polite"></p>
+          <div class="form-group"><label for="profile-name" class="form-label" data-i18n="field.name">Name</label>
+            <input type="text" id="profile-name" class="form-input" autocomplete="name" required></div>
+          <div class="form-group"><label for="profile-jobTitle" class="form-label" data-i18n="field.jobTitle">Job Title</label>
+            <input type="text" id="profile-jobTitle" class="form-input" autocomplete="organization-title"></div>
+          <div class="form-group"><label for="profile-company" class="form-label" data-i18n="field.company">Company</label>
+            <input type="text" id="profile-company" class="form-input" autocomplete="organization"></div>
+          <div class="form-group"><label for="profile-email" class="form-label" data-i18n="field.email">Email</label>
+            <input type="email" id="profile-email" class="form-input" autocomplete="email"></div>
+          <div class="form-group"><label for="profile-phone" class="form-label" data-i18n="field.phone">Phone</label>
+            <input type="tel" id="profile-phone" class="form-input" autocomplete="tel" placeholder="+971 50 000 0000"></div>
+          <div class="form-group"><label for="profile-linkedin" class="form-label">LinkedIn</label>
+            <input type="text" id="profile-linkedin" class="form-input" placeholder="linkedin.com/in/..."></div>
+          <button type="submit" class="btn btn-primary btn-lg" data-i18n="onb.finish">Let's go!</button>
+        </form>
+      </div>
+    </div>
+
   </div>
 
+  <script src="i18n.js"></script>
+  <script src="db.js"></script>
   <script src="app.js"></script>
+  <script src="features.js"></script>
 </body>
 </html>
