@@ -31,6 +31,8 @@ const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models
     review: document.getElementById("screen-review"),
     detail: document.getElementById("screen-detail"),
     followup: document.getElementById("screen-followup"),
+    triage: document.getElementById("screen-triage"),
+    me: document.getElementById("screen-me"),
   };
 
   const navTabs = document.querySelectorAll(".nav-tab");
@@ -124,18 +126,19 @@ const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models
     return (localStorage.getItem(API_KEY_STORAGE) || "").trim();
   }
 
+  // Leads live in IndexedDB (db.js). This in-memory copy keeps the screens synchronous;
+  // every save is written through to IndexedDB.
+  let leadsCache = [];
+
   function loadLeads() {
-    try {
-      const raw = localStorage.getItem(LEADS_STORAGE);
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
+    return leadsCache.map((lead) => ({ ...lead }));
   }
 
   function saveLeads(leads) {
-    localStorage.setItem(LEADS_STORAGE, JSON.stringify(leads));
+    leadsCache = leads.map((lead) => ({ ...lead }));
+    window.LeadDB.replaceAll(leadsCache).catch(() =>
+      showToast("Couldn't save to this device's storage. Export your leads to keep them.", "error")
+    );
   }
 
   function loadAboutMe() {
@@ -204,7 +207,7 @@ const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models
       hasKey ? "API key saved" : "API key not set"
     );
 
-    apiWarningBanner.classList.toggle("hidden", hasKey);
+    apiWarningBanner.classList.toggle("hidden", hasKey || window.CATCHY_SHARED_GEMINI === true);
   }
 
   function updateCounters() {
@@ -436,7 +439,7 @@ const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models
     let activeTabName = targetName;
     if (targetName === "review") {
       activeTabName = editingLeadId ? "leads" : "scan";
-    } else if (targetName === "detail" || targetName === "followup") {
+    } else if (targetName === "detail" || targetName === "followup" || targetName === "triage") {
       activeTabName = "leads";
     }
 
@@ -733,19 +736,31 @@ const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models
     uploadInput.value = "";
   }
 
+  async function extractCardOnServer(base64Jpeg) {
+    let response;
+    try {
+      response = await fetch("/api/extract", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: base64Jpeg }),
+      });
+    } catch {
+      throw new Error("You're offline. Card reading needs a connection.");
+    }
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      if (response.status === 503 || response.status === 429) switchScreen("settings");
+      throw new Error(payload.error || `Card reading failed (${response.status}).`);
+    }
+    return payload;
+  }
+
   async function handleImageSelected(event) {
     const file = event.target.files && event.target.files[0];
     if (!file) return;
 
+    // Your own key (Settings) is used directly; otherwise Catchy's shared key via /api/extract.
     const apiKey = getSavedApiKey();
-    if (!apiKey) {
-      cameraInput.value = "";
-      uploadInput.value = "";
-      switchScreen("settings");
-      showToast("Please add your Gemini API key first to scan cards.");
-      apiKeyInput.focus();
-      return;
-    }
 
     try {
       const img = await loadImageFromFile(file);
@@ -757,7 +772,9 @@ const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models
       previewCard.classList.remove("hidden");
       scanLoadingOverlay.classList.remove("hidden");
 
-      const extracted = await extractCardWithGemini(mainImage.base64, apiKey);
+      const extracted = apiKey
+        ? await extractCardWithGemini(mainImage.base64, apiKey)
+        : await extractCardOnServer(mainImage.base64);
       scanLoadingOverlay.classList.add("hidden");
       openReviewScreen(extracted, thumbnail.dataUrl, null);
     } catch (error) {
@@ -979,7 +996,7 @@ const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models
     const key = apiKeyInput.value.trim();
 
     if (!key) {
-      settingsFeedback.textContent = "Please paste a valid Gemini API key.";
+      settingsFeedback.textContent = "Paste a Gemini key, or leave it empty to use Catchy's shared key.";
       settingsFeedback.className = "settings-feedback error";
       return;
     }
@@ -1024,6 +1041,37 @@ const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models
   aboutPitchInput.value = savedAbout.pitch;
 
   updateApiKeyUI();
-  updateCounters();
   switchScreen("scan");
+
+  // Load leads from IndexedDB (moving any older localStorage leads over), then draw.
+  window.LeadDB.allLeads()
+    .then((rows) => {
+      leadsCache = rows;
+      updateCounters();
+      renderLeadsList();
+    })
+    .catch((error) => showToast(error.message || "Couldn't open saved leads.", "error"));
+
+  // Is the shared Gemini key on? Then nobody needs to paste a key to start scanning.
+  fetch("/api/me", { cache: "no-store" })
+    .then((r) => r.json())
+    .then((me) => {
+      window.CATCHY_SHARED_GEMINI = Boolean(me.sharedGemini);
+      updateApiKeyUI();
+    })
+    .catch(() => {});
+
+  // Shared with features.js (onboarding, My Card, NFC, swipe triage, people here, exports).
+  window.LeadCatcher = {
+    switchScreen,
+    showToast,
+    renderLeads: () => {
+      updateCounters();
+      renderLeadsList();
+    },
+    loadLeads,
+    saveLeads,
+    openReviewScreen,
+    newLeadId: generateLeadId,
+  };
 })();
