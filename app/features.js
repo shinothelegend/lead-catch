@@ -159,9 +159,46 @@
 
   // ---------------------------------------------------------------- My Card
 
+  let qrMode = "card";
+  function drawQr(profile) {
+    const box = $("me-qr");
+    if (!box) return;
+    if (!window.qrcode) {
+      box.textContent = "QR needs a connection to load.";
+      return;
+    }
+    const text = qrMode === "app" ? location.origin : profile ? leadToVcard({ ...profile, picture: "" }) : location.origin;
+    qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+    const qr = qrcode(0, "M");
+    qr.addData(text, "Byte");
+    qr.make();
+    box.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+    $("me-qr-caption").textContent = qrMode === "app"
+      ? "Scan to open Catchy and catch your own leads."
+      : profile ? "Point any phone camera here to save my contact." : "Make your card to get your QR.";
+  }
+  document.querySelectorAll(".me-qr-tab").forEach((tab) =>
+    tab.addEventListener("click", async () => {
+      qrMode = tab.dataset.qr;
+      document.querySelectorAll(".me-qr-tab").forEach((t) => {
+        t.classList.toggle("active", t === tab);
+        t.setAttribute("aria-selected", String(t === tab));
+      });
+      drawQr(await DB.getMeta("profile").catch(() => null));
+    })
+  );
+
   async function renderMe() {
     const profile = await DB.getMeta("profile").catch(() => null);
+    const leads = LC.loadLeads();
+    $("me-stat-leads") && ($("me-stat-leads").textContent = leads.length);
+    $("me-stat-hot") && ($("me-stat-hot").textContent = leads.filter((l) => l.tag === "Hot").length);
+    fetch("/api/leads?limit=500", { cache: "no-store" }).then((r) => r.json()).then((d) => {
+      if ($("me-stat-people")) $("me-stat-people").textContent = d.count ?? 0;
+    }).catch(() => {});
+    drawQr(profile);
     const photo = $("me-photo");
+    $("me-avatar-saqr")?.classList.toggle("hidden", Boolean(profile?.picture));
     if (!profile) {
       $("me-name").textContent = "No card yet";
       $("me-role").textContent = "Create your card in a few seconds.";
