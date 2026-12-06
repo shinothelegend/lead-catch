@@ -670,7 +670,7 @@
       }
       const reply = agentAdd("bot", "");
       // Light markdown: **bold** only; everything else stays plain text.
-      (data.text || "(no answer)").split(/(\*\*[^*]+\*\*)/).forEach((part) => {
+      (data.text || "(no answer)").replace(/(^|\s)\*(?!\*)([^*\n]+)\*(?!\*)/g, "$1$2").replace(/^\s*\*\s+/gm, "• ").split(/(\*\*[^*]+\*\*)/).forEach((part) => {
         if (/^\*\*[^*]+\*\*$/.test(part)) reply.append(Object.assign(document.createElement("strong"), { textContent: part.slice(2, -2) }));
         else reply.append(document.createTextNode(part));
       });
