@@ -2027,3 +2027,10 @@ body {
   font-weight: 700;
   box-shadow: 0 14px 34px -14px rgba(240, 70, 140, 0.8);
 }
+
+.quick-key {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+}

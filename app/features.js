@@ -617,6 +617,27 @@
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
 
+  // ---------------------------------------------------------------- Quick Gemini key field on the Scan screen
+
+  const quickKey = $("quick-key-input");
+  if (quickKey) {
+    quickKey.value = localStorage.getItem("apiKey") || "";
+    const settingsKey = $("api-key-input");
+    $("quick-key-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const key = quickKey.value.trim();
+      if (key && !/^AIza[0-9A-Za-z_-]{20,}$/.test(key)) {
+        $("quick-key-status").textContent = "That doesn't look like a Gemini key (it starts with AIza).";
+        return;
+      }
+      if (key) localStorage.setItem("apiKey", key);
+      else localStorage.removeItem("apiKey");
+      if (settingsKey) settingsKey.value = key;
+      $("quick-key-status").textContent = key ? "Saved on this phone. Scans use your key first." : "Removed. Scans use Catchy's shared AI.";
+      LC.showToast(key ? "Gemini key saved." : "Gemini key removed.", "success");
+    });
+  }
+
   // ---------------------------------------------------------------- First run
 
   window.I18N.apply();

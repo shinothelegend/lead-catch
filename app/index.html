@@ -114,6 +114,15 @@
           </div>
         </div>
 
+        <form id="quick-key-form" class="card quick-key" novalidate>
+          <label for="quick-key-input" class="form-label">Gemini API key (optional)</label>
+          <div class="input-group">
+            <input type="password" id="quick-key-input" class="form-input" placeholder="Paste your key (AIza…)" autocomplete="off" spellcheck="false">
+            <button type="submit" class="toggle-visibility-btn">Save</button>
+          </div>
+          <p id="quick-key-status" class="form-hint">Without a key, Catchy uses its shared AI. Get a free key at aistudio.google.com/apikey.</p>
+        </form>
+
         <!-- Stage 1/2 Preview Card (shown after selecting an image) -->
         <div id="preview-card" class="card preview-card hidden" aria-live="polite">
           <div class="preview-header">

@@ -779,9 +779,15 @@ const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models
       previewCard.classList.remove("hidden");
       scanLoadingOverlay.classList.remove("hidden");
 
-      const extracted = apiKey
-        ? await extractCardWithGemini(mainImage.base64, apiKey)
-        : await extractCardOnServer(mainImage.base64);
+      // Your own key (Settings or the Scan screen field) first; if it fails, Catchy's shared server.
+      let extracted;
+      try {
+        if (!apiKey) throw new Error("no personal key");
+        extracted = await extractCardWithGemini(mainImage.base64, apiKey);
+      } catch (personalError) {
+        if (apiKey) showToast(`Your Gemini key failed (${String(personalError.message).slice(0, 60)}). Using Catchy's shared AI.`);
+        extracted = await extractCardOnServer(mainImage.base64);
+      }
       scanLoadingOverlay.classList.add("hidden");
       openReviewScreen(extracted, thumbnail.dataUrl, null);
     } catch (error) {
