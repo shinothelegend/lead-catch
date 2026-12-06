@@ -599,12 +599,6 @@ const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models
 
   async function generateFollowupDraft() {
     const apiKey = getSavedApiKey();
-    if (!apiKey) {
-      switchScreen("settings");
-      showToast("Please add your Gemini API key first.");
-      apiKeyInput.focus();
-      return;
-    }
 
     const lead = loadLeads().find((item) => item.id === activeDetailLeadId);
     if (!lead) return;
@@ -647,7 +641,20 @@ const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models
     followupRegenerateBtn.disabled = true;
 
     try {
-      const result = await callGemini([{ text: prompt }], responseSchema, apiKey);
+      // Your own key first; otherwise (or if it fails) Catchy's shared server key.
+      let result;
+      try {
+        if (!apiKey) throw new Error("no personal key");
+        result = await callGemini([{ text: prompt }], responseSchema, apiKey);
+      } catch {
+        const response = await fetch("/api/followup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt }),
+        });
+        result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || `Follow-up failed (${response.status}).`);
+      }
       followupSubject.value = selectedChannel === "Email" ? result.subject || "" : "";
       followupMessage.value = result.message || "";
       updateFollowupCounter();
@@ -1073,5 +1080,11 @@ const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models
     saveLeads,
     openReviewScreen,
     newLeadId: generateLeadId,
+    followupContext: () => ({
+      lead: loadLeads().find((item) => item.id === activeDetailLeadId) || null,
+      channel: selectedChannel,
+      tone: selectedTone,
+      aboutMe: loadAboutMe(),
+    }),
   };
 })();

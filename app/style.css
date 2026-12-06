@@ -2020,3 +2020,10 @@ body {
 .nav-tab.active {
   background: transparent !important;
 }
+
+.btn-contest {
+  background: linear-gradient(135deg, #ffc94a, #f0468c);
+  color: #1a1020;
+  font-weight: 700;
+  box-shadow: 0 14px 34px -14px rgba(240, 70, 140, 0.8);
+}
