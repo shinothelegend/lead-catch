@@ -762,10 +762,16 @@
     }
     scrollDown();
   }
-  $("agent-fab").addEventListener("click", () => {
+  // Opens on tap (pointerup) and click, whichever arrives first.
+  let agentOpenedAt = 0;
+  const openAgent = (event) => {
+    event?.preventDefault?.();
+    if (Date.now() - agentOpenedAt < 400) return;
+    agentOpenedAt = Date.now();
     $("agent-sheet").classList.remove("hidden");
-    setTimeout(() => $("agent-input").focus(), 250);
-  });
+  };
+  $("agent-fab").addEventListener("pointerup", openAgent);
+  $("agent-fab").addEventListener("click", openAgent);
   $("agent-close").addEventListener("click", () => $("agent-sheet").classList.add("hidden"));
   $("agent-sheet").addEventListener("click", (event) => {
     if (event.target === $("agent-sheet")) $("agent-sheet").classList.add("hidden");

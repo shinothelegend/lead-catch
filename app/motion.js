@@ -55,14 +55,12 @@ if (!reduce) {
   // Every button and tab gets a springy press; the agent button breathes.
   document.addEventListener("pointerdown", (e) => {
     const b = e.target.closest("button, .btn, .nav-tab, label.btn");
-    if (b) animate(b, { scale: 0.94 }, { type: "spring", stiffness: 600, damping: 20 });
+    if (b && b.id !== "agent-fab") animate(b, { scale: 0.94 }, { type: "spring", stiffness: 600, damping: 20 });
   });
   document.addEventListener("pointerup", (e) => {
     const b = e.target.closest("button, .btn, .nav-tab, label.btn");
-    if (b) animate(b, { scale: 1 }, { type: "spring", stiffness: 500, damping: 14 });
+    if (b && b.id !== "agent-fab") animate(b, { scale: 1 }, { type: "spring", stiffness: 500, damping: 14 });
   });
-  const fab = document.getElementById("agent-fab");
-  if (fab) animate(fab, { y: [0, -6, 0] }, { duration: 2.4, repeat: Infinity, easing: "ease-in-out" });
 
   // First paint: the current screen and header settle in.
   enter(document.querySelector(".screen:not([hidden])") || document.body);

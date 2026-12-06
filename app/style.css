@@ -2426,3 +2426,11 @@ body {
 .agent-send { width: 50px; height: 50px; min-height: 50px; border-radius: 50%; border: 0; display: grid; place-items: center;
   background: var(--primary); color: #fff; box-shadow: 0 10px 24px -10px rgba(91, 108, 255, 0.9); cursor: pointer; }
 .agent-chips { display: none; }
+
+/* Agent button: the sprite floats, the button stays put and is always on top */
+.agent-fab { z-index: 60; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.agent-fab-anim { pointer-events: none; animation: saqr-frames 1.25s steps(15) infinite alternate, fab-float 2.4s ease-in-out infinite; }
+@keyframes fab-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .agent-fab-anim { animation: none; } }
+
+.agent-sheet { z-index: 70; }
