@@ -686,19 +686,60 @@
 
   const agentLog = $("agent-log");
   const agentHistory = [];
-  function agentAdd(cls, text) {
-    const div = document.createElement("div");
-    div.className = `agent-msg ${cls}`;
-    div.textContent = text;
-    agentLog.append(div);
-    agentLog.scrollTop = agentLog.scrollHeight;
-    return div;
+  const TOOL_LABEL = { my_leads: ["🔍", "Searched your leads"], search_people: ["🦅", "Searched people here"], lead_stats: ["📊", "Counted your leads"] };
+  const el = (tag, cls, text) => Object.assign(document.createElement(tag), cls ? { className: cls } : {}, text != null ? { textContent: text } : {});
+  function scrollDown() { agentLog.scrollTo({ top: agentLog.scrollHeight, behavior: "smooth" }); }
+  function richText(node, text) {
+    const clean = String(text || "").replace(/(^|\s)\*(?!\*)([^*\n]+)\*(?!\*)/g, "$1$2").replace(/^\s*[*-]\s+/gm, "• ");
+    clean.split(/(\*\*[^*]+\*\*)/).forEach((part) => {
+      if (/^\*\*[^*]+\*\*$/.test(part)) node.append(el("strong", "", part.slice(2, -2)));
+      else node.append(document.createTextNode(part));
+    });
+  }
+  function row(who) {
+    $("agent-empty")?.remove();
+    const r = el("div", `agent-row ${who}`);
+    if (who === "bot") r.append(Object.assign(el("span", "agent-mini saqr-anim"), { ariaHidden: "true" }));
+    agentLog.append(r);
+    return r;
+  }
+  function toolCard(step) {
+    const [icon, label] = TOOL_LABEL[step.tool] || ["🔧", step.tool];
+    const out = step.output || {};
+    const card = el("div", "agent-tool");
+    const head = el("div", "agent-tool-head");
+    head.append(el("span", "agent-tool-icon", icon), el("span", "agent-tool-label", label));
+    if ("count" in out) head.append(el("span", "agent-tool-count", `${out.count} found`));
+    if ("total" in out) head.append(el("span", "agent-tool-count", `${out.total} total`));
+    card.append(head);
+    const people = out.leads || out.people || [];
+    people.slice(0, 3).forEach((p) => {
+      const mini = el("div", "agent-lead");
+      mini.append(el("span", "agent-lead-dot", (p.name || p.company || "?").trim().charAt(0).toUpperCase()));
+      const txt = el("div", "agent-lead-txt");
+      txt.append(el("strong", "", p.name || p.company || "Unnamed"), el("span", "", [p.jobTitle || p.title, p.company].filter(Boolean).join(" · ")));
+      mini.append(txt);
+      if (p.tag) mini.append(el("span", `agent-tag tag-${String(p.tag).toLowerCase()}`, p.tag));
+      else if (p.verified) mini.append(el("span", "agent-tag tag-ok", "✓ Google"));
+      card.append(mini);
+    });
+    if (out.byTag) {
+      const tags = el("div", "agent-stats");
+      Object.entries(out.byTag).forEach(([k, v]) => tags.append(el("span", `agent-tag tag-${k.toLowerCase()}`, `${k} ${v}`)));
+      card.append(tags);
+    }
+    return card;
   }
   async function agentAsk(question) {
     if (!question.trim()) return;
-    agentAdd("me", question);
+    const me = row("me");
+    me.append(el("div", "agent-bubble", question));
     agentHistory.push({ role: "user", content: question });
-    const thinking = agentAdd("bot thinking", "Saqr is thinking…");
+    const bot = row("bot");
+    const typing = el("div", "agent-bubble agent-typing");
+    typing.append(el("i"), el("i"), el("i"));
+    bot.append(typing);
+    scrollDown();
     try {
       const response = await fetch("/api/agent", {
         method: "POST",
@@ -706,29 +747,29 @@
         body: JSON.stringify({ messages: agentHistory, leads: LC.loadLeads() }),
       });
       const data = await response.json().catch(() => ({}));
-      thinking.remove();
-      if (!response.ok) throw new Error(data.error || `Agent error ${response.status}`);
-      for (const step of data.steps || []) {
-        const count = step.output && typeof step.output === "object" && "count" in step.output ? ` → ${step.output.count} found` : "";
-        agentAdd("tool", `🔧 ${step.tool}(${JSON.stringify(step.input || {})})${count}`);
-      }
-      const reply = agentAdd("bot", "");
-      // Light markdown: **bold** only; everything else stays plain text.
-      (data.text || "(no answer)").replace(/(^|\s)\*(?!\*)([^*\n]+)\*(?!\*)/g, "$1$2").replace(/^\s*\*\s+/gm, "• ").split(/(\*\*[^*]+\*\*)/).forEach((part) => {
-        if (/^\*\*[^*]+\*\*$/.test(part)) reply.append(Object.assign(document.createElement("strong"), { textContent: part.slice(2, -2) }));
-        else reply.append(document.createTextNode(part));
-      });
+      typing.remove();
+      if (!response.ok) throw new Error(data.error || `Saqr hit an error (${response.status})`);
+      const col = el("div", "agent-col");
+      (data.steps || []).forEach((step) => col.append(toolCard(step)));
+      const bubble = el("div", "agent-bubble");
+      richText(bubble, data.text || "(no answer)");
+      col.append(bubble);
+      bot.append(col);
       agentHistory.push({ role: "assistant", content: data.text || "" });
     } catch (error) {
-      thinking.remove();
-      agentAdd("bot error", error.message);
+      typing.remove();
+      bot.append(el("div", "agent-bubble agent-error", error.message));
     }
+    scrollDown();
   }
   $("agent-fab").addEventListener("click", () => {
     $("agent-sheet").classList.remove("hidden");
-    $("agent-input").focus();
+    setTimeout(() => $("agent-input").focus(), 250);
   });
   $("agent-close").addEventListener("click", () => $("agent-sheet").classList.add("hidden"));
+  $("agent-sheet").addEventListener("click", (event) => {
+    if (event.target === $("agent-sheet")) $("agent-sheet").classList.add("hidden");
+  });
   $("agent-form").addEventListener("submit", (event) => {
     event.preventDefault();
     const input = $("agent-input");
@@ -736,7 +777,9 @@
     input.value = "";
     agentAsk(q);
   });
-  document.querySelectorAll(".agent-chip").forEach((chip) => chip.addEventListener("click", () => agentAsk(chip.textContent)));
+  document.querySelectorAll(".agent-chip").forEach((chip) =>
+    chip.addEventListener("click", () => agentAsk(chip.querySelector("span")?.textContent || chip.textContent))
+  );
 
   // ---------------------------------------------------------------- First run
 

@@ -610,21 +610,32 @@
     </button>
     <div id="agent-sheet" class="agent-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="agent-title">
       <div class="agent-panel">
-        <div class="agent-head">
-          <strong id="agent-title">Ask Saqr 🦅</strong>
-          <button type="button" id="agent-close" class="text-btn" aria-label="Close">✕</button>
-        </div>
+        <header class="agent-head">
+          <div class="agent-avatar"><span class="saqr-anim agent-avatar-anim" aria-hidden="true"></span><i class="agent-live" aria-hidden="true"></i></div>
+          <div class="agent-who">
+            <strong id="agent-title">Saqr</strong>
+            <span>AI lead agent · reads your leads</span>
+          </div>
+          <button type="button" id="agent-close" class="agent-x" aria-label="Close">✕</button>
+        </header>
         <div id="agent-log" class="agent-log" aria-live="polite">
-          <div class="agent-msg bot">Hey! I can search your leads, find people at GITEX and draft follow-ups. Try: <em>“Who are my hot leads?”</em></div>
-        </div>
-        <div class="agent-chips">
-          <button type="button" class="agent-chip">Who are my hot leads?</button>
-          <button type="button" class="agent-chip">Who signed up on Catchy?</button>
-          <button type="button" class="agent-chip">Draft a WhatsApp follow-up for my newest lead</button>
+          <div class="agent-empty" id="agent-empty">
+            <div class="saqr-anim saqr-scan agent-empty-anim" aria-hidden="true"></div>
+            <h3>What should we catch?</h3>
+            <p>I can search your leads and the people here, rank them and write follow-ups.</p>
+            <div class="agent-suggest">
+              <button type="button" class="agent-chip"><b>🔥</b><span>Who are my hot leads?</span></button>
+              <button type="button" class="agent-chip"><b>🦅</b><span>Who signed up on Catchy?</span></button>
+              <button type="button" class="agent-chip"><b>✍️</b><span>Draft a WhatsApp follow-up for my newest lead</span></button>
+              <button type="button" class="agent-chip"><b>📊</b><span>Give me my lead stats</span></button>
+            </div>
+          </div>
         </div>
         <form id="agent-form" class="agent-form">
-          <input id="agent-input" class="form-input" placeholder="Ask about your leads…" autocomplete="off">
-          <button type="submit" class="btn btn-primary agent-send">Send</button>
+          <input id="agent-input" class="agent-input" placeholder="Ask Saqr about your leads…" autocomplete="off">
+          <button type="submit" class="agent-send" aria-label="Send">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6 3.4 10.2 15 12 3.4 13.8z"/></svg>
+          </button>
         </form>
       </div>
     </div>
