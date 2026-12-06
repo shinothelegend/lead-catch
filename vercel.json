@@ -1,0 +1,22 @@
+{
+  "outputDirectory": "app",
+  "buildCommand": "",
+  "framework": null,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Permissions-Policy",
+          "value": "nfc=(self), camera=(self)"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/docs",
+      "destination": "/docs.html"
+    }
+  ]
+}
