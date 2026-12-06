@@ -600,15 +600,22 @@
   const CONTEST_SUBMISSION_URL = "https://gitex-lead-catcher-2026-default-rtdb.firebaseio.com/submissions.json";
   $("followup-contest-btn")?.addEventListener("click", async () => {
     const { lead, channel, tone, aboutMe } = LC.followupContext();
+    if (!lead) return LC.showToast("Scan the All Access card and save it as a lead first.", "error");
+    // No follow-up yet? Write one first, then submit.
+    if (!($("followup-message")?.value || "").trim()) {
+      LC.showToast("Writing the AI follow-up first…");
+      $("followup-regenerate-btn")?.click();
+      for (let i = 0; i < 60 && !($("followup-message")?.value || "").trim(); i++) await new Promise((r) => setTimeout(r, 250));
+    }
     const message = ($("followup-message")?.value || "").trim();
-    if (!lead || !message) return LC.showToast("Scan a card and generate an AI follow-up first!");
+    if (!message) return LC.showToast("Couldn't write the follow-up. Tap Regenerate, then submit again.", "error");
     const profile = (await DB.getMeta("profile").catch(() => null)) || {};
-    let builderName = aboutMe.name || profile.name || "";
-    if (!builderName) builderName = (prompt("Your name for the All Access GITEX Pass leaderboard:") || "").trim();
-    if (!builderName) return;
-    const customFeature = (prompt("What did you add to your app in Stage 5?",
-      "Catchy: clay mascot onboarding, Web NFC cards, swipe triage, people-here swipe, Google sign-in, EN/AR/HI/RU, agent API (/api/leads)") || "").trim();
-    if (!customFeature) return;
+    let builderName = aboutMe.name || profile.name || localStorage.getItem("contestName") || "";
+    if (!builderName) builderName = (window.prompt("Your name for the All Access GITEX Pass leaderboard:") || "").trim();
+    if (!builderName) return LC.showToast("Add your name (My Card or Settings → About Me), then submit.", "error");
+    localStorage.setItem("contestName", builderName);
+    const customFeature =
+      "Catchy: clay mascot onboarding with sprite animations, Web NFC card read/write, Tinder swipe triage, people-here swipe, QR My Card, Ask Saqr AI agent (Vercel AI SDK), Google sign-in, EN/AR/HI/RU, agent API /api/leads";
     const btn = $("followup-contest-btn");
     const label = btn.textContent;
     btn.disabled = true;
