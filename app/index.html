@@ -44,6 +44,17 @@
           </button>
         </div>
 
+        <div id="scan-stats" class="stats-row" aria-label="Lead counters">
+          <div class="stat-card">
+            <span id="stat-total-leads" class="stat-value">0</span>
+            <span class="stat-label">Total Leads</span>
+          </div>
+          <div class="stat-card stat-card-hot">
+            <span id="stat-hot-leads" class="stat-value">0</span>
+            <span class="stat-label">🔥 Hot Leads</span>
+          </div>
+        </div>
+
         <div class="card hero-card">
           <h2 id="scan-heading" class="screen-title">Capture a Business Card</h2>
           <p class="screen-subtitle">
@@ -180,17 +191,143 @@
           </div>
 
           <div class="review-actions">
-            <button type="submit" class="btn btn-primary btn-lg">Save Lead</button>
+            <button type="submit" class="btn btn-primary btn-lg">💾 Save Lead</button>
             <button type="button" id="review-discard-btn" class="btn btn-ghost">Discard</button>
           </div>
         </form>
+      </section>
+
+      <!-- Screen 5: Lead Detail -->
+      <section id="screen-detail" class="screen" aria-labelledby="detail-heading" hidden>
+        <div class="review-header">
+          <button type="button" id="detail-back-btn" class="text-btn">← My Leads</button>
+          <h2 id="detail-heading" class="screen-title">Lead Detail</h2>
+          <span id="detail-priority-badge" class="priority-pill"></span>
+        </div>
+
+        <div class="card detail-card">
+          <div class="detail-top">
+            <img id="detail-thumbnail" class="detail-thumbnail hidden" alt="Business card thumbnail">
+            <div class="detail-identity">
+              <h3 id="detail-name" class="detail-name"></h3>
+              <p id="detail-name-arabic" class="detail-name-arabic" dir="auto"></p>
+              <p id="detail-role" class="detail-role"></p>
+              <p id="detail-date" class="detail-date"></p>
+            </div>
+          </div>
+
+          <div id="detail-fields" class="detail-fields"></div>
+
+          <div id="detail-notes-box" class="notes-highlight hidden">
+            <span class="form-label">📍 Where we met / Notes</span>
+            <p id="detail-notes" class="detail-notes-text"></p>
+          </div>
+
+          <div class="detail-actions">
+            <button type="button" id="detail-followup-btn" class="btn btn-primary btn-lg">✍️ Write AI Follow-up</button>
+            <div class="detail-secondary-actions">
+              <button type="button" id="detail-edit-btn" class="btn btn-secondary btn-lg">✏️ Edit</button>
+              <button type="button" id="detail-delete-btn" class="btn btn-ghost">🗑️ Delete</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 6: Follow-up Writer -->
+      <section id="screen-followup" class="screen" aria-labelledby="followup-heading" hidden>
+        <div class="review-header">
+          <button type="button" id="followup-back-btn" class="text-btn">← Lead Detail</button>
+          <h2 id="followup-heading" class="screen-title">AI Follow-up</h2>
+          <span class="badge">GITEX</span>
+        </div>
+
+        <div class="card followup-card">
+          <div class="followup-lead-context">
+            <strong id="followup-lead-name"></strong>
+            <span id="followup-lead-meta"></span>
+          </div>
+
+          <div class="form-group">
+            <span class="form-label">Channel</span>
+            <div class="segmented-group" role="group" aria-label="Follow-up channel">
+              <button type="button" class="segmented-btn active" data-channel="WhatsApp" aria-pressed="true">WhatsApp</button>
+              <button type="button" class="segmented-btn" data-channel="Email" aria-pressed="false">Email</button>
+              <button type="button" class="segmented-btn" data-channel="LinkedIn" aria-pressed="false">LinkedIn</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <span class="form-label">Tone</span>
+            <div class="segmented-group" role="group" aria-label="Follow-up tone">
+              <button type="button" class="segmented-btn tone-btn active" data-tone="Friendly" aria-pressed="true">Friendly</button>
+              <button type="button" class="segmented-btn tone-btn" data-tone="Professional" aria-pressed="false">Professional</button>
+              <button type="button" class="segmented-btn tone-btn" data-tone="Short" aria-pressed="false">Short</button>
+            </div>
+          </div>
+
+          <div id="followup-loading" class="followup-loading hidden" role="status" aria-live="polite">
+            <div class="spinner" aria-hidden="true"></div>
+            <p class="loading-text">Drafting follow-up with Gemini AI…</p>
+          </div>
+
+          <div id="followup-subject-group" class="form-group hidden">
+            <label for="followup-subject" class="form-label">Subject Line</label>
+            <input type="text" id="followup-subject" class="form-input" placeholder="Email subject line">
+          </div>
+
+          <div class="form-group">
+            <div class="message-label-row">
+              <label for="followup-message" class="form-label">Message</label>
+              <span id="followup-counter" class="char-counter">0 words · 0 chars</span>
+            </div>
+            <textarea
+              id="followup-message"
+              class="form-textarea"
+              rows="6"
+              placeholder="Your AI-drafted follow-up message will appear here…"
+            ></textarea>
+          </div>
+
+          <div class="followup-actions">
+            <div class="followup-action-row">
+              <button type="button" id="followup-regenerate-btn" class="btn btn-secondary">🔄 Regenerate</button>
+              <button type="button" id="followup-copy-btn" class="btn btn-secondary">📋 Copy Text</button>
+            </div>
+            <button type="button" id="followup-whatsapp-btn" class="btn btn-whatsapp btn-lg">💬 Send via WhatsApp</button>
+            <button type="button" id="followup-email-btn" class="btn btn-primary btn-lg">✉️ Send via Email</button>
+          </div>
+        </div>
       </section>
 
       <!-- Screen 2: My Leads -->
       <section id="screen-leads" class="screen" aria-labelledby="leads-heading" hidden>
         <div class="section-header">
           <h2 id="leads-heading" class="screen-title">My Leads</h2>
-          <span class="badge">0 saved</span>
+          <span id="leads-count-badge" class="badge">0 saved</span>
+        </div>
+
+        <div id="leads-controls" class="leads-controls hidden">
+          <input
+            type="search"
+            id="leads-search-input"
+            class="form-input"
+            placeholder="Search name, company, title, phone, notes…"
+            aria-label="Search leads"
+          >
+          <div class="filter-pills" role="group" aria-label="Filter leads by priority">
+            <button type="button" class="filter-pill active" data-filter="All">All</button>
+            <button type="button" class="filter-pill" data-filter="Hot">🔥 Hot</button>
+            <button type="button" class="filter-pill" data-filter="Warm">☀️ Warm</button>
+            <button type="button" class="filter-pill" data-filter="Cold">❄️ Cold</button>
+          </div>
+        </div>
+
+        <div id="leads-list" class="leads-list"></div>
+
+        <div id="leads-no-matches" class="card empty-state hidden">
+          <div class="empty-icon" aria-hidden="true">🔍</div>
+          <h3 class="empty-title">No matching leads</h3>
+          <p class="empty-subtitle">Try a different search term or priority filter.</p>
         </div>
 
         <div id="leads-empty-state" class="card empty-state">
@@ -255,6 +392,36 @@
             </a>
           </div>
         </form>
+
+        <form id="about-form" class="card settings-card" novalidate>
+          <h3 class="settings-section-title">🙋‍♂️ About Me (for AI Follow-ups)</h3>
+          <p class="form-hint">
+            Used by Gemini AI to personalize your follow-up messages. Saved locally in <code>localStorage</code>.
+          </p>
+
+          <div class="form-group">
+            <label for="about-name" class="form-label">My Name</label>
+            <input type="text" id="about-name" class="form-input" placeholder="e.g. Alex Rivera">
+          </div>
+
+          <div class="form-group">
+            <label for="about-company-role" class="form-label">My Company &amp; Role</label>
+            <input type="text" id="about-company-role" class="form-input" placeholder="e.g. Product Lead at NovaAI">
+          </div>
+
+          <div class="form-group">
+            <label for="about-pitch" class="form-label">What I do / What I'm looking for at GITEX</label>
+            <textarea
+              id="about-pitch"
+              class="form-textarea"
+              rows="3"
+              placeholder="e.g. Building AI workflow tools for enterprise teams; looking for UAE distribution partners."
+            ></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg">Save About Me</button>
+          <p id="about-feedback" class="settings-feedback" role="status" aria-live="polite"></p>
+        </form>
       </section>
     </main>
 
@@ -278,12 +445,15 @@
         class="nav-tab"
         data-screen="leads"
       >
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-          <circle cx="9" cy="7" r="4"></circle>
-          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-        </svg>
+        <span class="nav-icon-wrap">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span id="nav-leads-badge" class="nav-badge hidden">0</span>
+        </span>
         <span>My Leads</span>
       </button>
 
