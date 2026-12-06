@@ -25,6 +25,7 @@ Built at the GITEX "Lead Catcher" workshop (Dubai, 6 Dec 2026, [guide](https://g
 | On-device storage | Leads live in **IndexedDB** (old `localStorage` leads migrate once); nothing about your leads leaves the phone unless you export |
 | Export | CSV (UTF-8 BOM, opens Arabic correctly in Excel) and vCard 3.0, all leads or one |
 | Onboarding | 5 steps with **Saqr**, a clay falcon mascot (16-frame sprite animation) |
+| Ask Saqr agent | Floating chat built with the **Vercel AI SDK** (`generateText` + `tool()` + `stepCountIs`): searches your phone's leads and the people who signed up, shows every tool call |
 | Languages | English, Arabic (right-to-left), Hindi, Russian |
 | Design | Dark clay theme (indigo `#5B6CFF`, pink `#F0468C`, gold `#FFC94A`), icon-only clay tab bar; all art generated with ChatGPT |
 
@@ -51,6 +52,8 @@ curl -s "https://catchy.hackfeed.fun/api/leads?q=fintech&limit=20"
 | POST | `/api/extract` | Base64 JPEG → 10 contact fields (Gemini 2.5 Flash, capped) |
 | GET | `/api/auth/google` → `/api/auth/callback` | Google sign-in |
 | GET / POST | `/api/me` | Session status / sign out |
+| POST | `/api/agent` | **Ask Saqr**: Vercel AI SDK agent (Gemini 2.5 Flash) with tools `my_leads`, `search_people`, `lead_stats`; returns `{text, steps[]}` |
+| POST | `/api/followup` | AI follow-up `{subject, message}` (Gemini, Claude Haiku fallback) |
 
 ## Architecture
 

@@ -587,6 +587,31 @@
 
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
+    <!-- Ask Saqr: AI lead agent (Vercel AI SDK, tool calls shown) -->
+    <button type="button" id="agent-fab" class="agent-fab" aria-label="Ask Saqr, the AI lead agent">
+      <span class="saqr-anim agent-fab-anim" aria-hidden="true"></span>
+    </button>
+    <div id="agent-sheet" class="agent-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="agent-title">
+      <div class="agent-panel">
+        <div class="agent-head">
+          <strong id="agent-title">Ask Saqr 🦅</strong>
+          <button type="button" id="agent-close" class="text-btn" aria-label="Close">✕</button>
+        </div>
+        <div id="agent-log" class="agent-log" aria-live="polite">
+          <div class="agent-msg bot">Hey! I can search your leads, find people at GITEX and draft follow-ups. Try: <em>“Who are my hot leads?”</em></div>
+        </div>
+        <div class="agent-chips">
+          <button type="button" class="agent-chip">Who are my hot leads?</button>
+          <button type="button" class="agent-chip">Who signed up on Catchy?</button>
+          <button type="button" class="agent-chip">Draft a WhatsApp follow-up for my newest lead</button>
+        </div>
+        <form id="agent-form" class="agent-form">
+          <input id="agent-input" class="form-input" placeholder="Ask about your leads…" autocomplete="off">
+          <button type="submit" class="btn btn-primary agent-send">Send</button>
+        </form>
+      </div>
+    </div>
+
     <!-- First-run onboarding: Saqr the falcon walks you through five quick steps. -->
     <div id="onboarding" class="onboarding hidden" role="dialog" aria-modal="true" aria-labelledby="onb-title-0">
       <div class="onb-panel">

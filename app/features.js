@@ -638,6 +638,62 @@
     });
   }
 
+  // ---------------------------------------------------------------- Ask Saqr (AI agent, /api/agent)
+
+  const agentLog = $("agent-log");
+  const agentHistory = [];
+  function agentAdd(cls, text) {
+    const div = document.createElement("div");
+    div.className = `agent-msg ${cls}`;
+    div.textContent = text;
+    agentLog.append(div);
+    agentLog.scrollTop = agentLog.scrollHeight;
+    return div;
+  }
+  async function agentAsk(question) {
+    if (!question.trim()) return;
+    agentAdd("me", question);
+    agentHistory.push({ role: "user", content: question });
+    const thinking = agentAdd("bot thinking", "Saqr is thinking…");
+    try {
+      const response = await fetch("/api/agent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: agentHistory, leads: LC.loadLeads() }),
+      });
+      const data = await response.json().catch(() => ({}));
+      thinking.remove();
+      if (!response.ok) throw new Error(data.error || `Agent error ${response.status}`);
+      for (const step of data.steps || []) {
+        const count = step.output && typeof step.output === "object" && "count" in step.output ? ` → ${step.output.count} found` : "";
+        agentAdd("tool", `🔧 ${step.tool}(${JSON.stringify(step.input || {})})${count}`);
+      }
+      const reply = agentAdd("bot", "");
+      // Light markdown: **bold** only; everything else stays plain text.
+      (data.text || "(no answer)").split(/(\*\*[^*]+\*\*)/).forEach((part) => {
+        if (/^\*\*[^*]+\*\*$/.test(part)) reply.append(Object.assign(document.createElement("strong"), { textContent: part.slice(2, -2) }));
+        else reply.append(document.createTextNode(part));
+      });
+      agentHistory.push({ role: "assistant", content: data.text || "" });
+    } catch (error) {
+      thinking.remove();
+      agentAdd("bot error", error.message);
+    }
+  }
+  $("agent-fab").addEventListener("click", () => {
+    $("agent-sheet").classList.remove("hidden");
+    $("agent-input").focus();
+  });
+  $("agent-close").addEventListener("click", () => $("agent-sheet").classList.add("hidden"));
+  $("agent-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const input = $("agent-input");
+    const q = input.value;
+    input.value = "";
+    agentAsk(q);
+  });
+  document.querySelectorAll(".agent-chip").forEach((chip) => chip.addEventListener("click", () => agentAsk(chip.textContent)));
+
   // ---------------------------------------------------------------- First run
 
   window.I18N.apply();

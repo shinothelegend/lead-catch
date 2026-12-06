@@ -10,6 +10,7 @@ Gemini fills in the contact, swipe to rank it Hot/Warm/Cold, write an AI follow-
 | GET | `/api/people` | Same people, raw (`{people[]}`) |
 | POST | `/api/people` | Publish a card `{id,name,jobTitle,company,email,phone,linkedin}` |
 | POST | `/api/extract` | Business-card photo (base64 JPEG) → 10 contact fields (Gemini 2.5 Flash) |
+| POST | `/api/agent` | Ask Saqr agent (Vercel AI SDK): `{messages, leads}` → `{text, steps[]}` |
 | GET | `/api/me` | Session + whether Google sign-in and the shared Gemini key are configured |
 | GET | `/api/auth/google` → `/api/auth/callback` | Google OAuth sign-in (signed HttpOnly session cookie) |
 
