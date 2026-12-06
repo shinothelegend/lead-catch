@@ -558,6 +558,65 @@
   $("triage-back-btn").addEventListener("click", () => LC.switchScreen("leads"));
   $("triage-finish-btn").addEventListener("click", () => LC.switchScreen("leads"));
 
+  // ---------------------------------------------------------------- GITEX All Access Pass contest (workshop Live Wall)
+
+  const CONTEST_SUBMISSION_URL = "https://gitex-lead-catcher-2026-default-rtdb.firebaseio.com/submissions.json";
+  $("followup-contest-btn")?.addEventListener("click", async () => {
+    const { lead, channel, tone, aboutMe } = LC.followupContext();
+    const message = ($("followup-message")?.value || "").trim();
+    if (!lead || !message) return LC.showToast("Scan a card and generate an AI follow-up first!");
+    const profile = (await DB.getMeta("profile").catch(() => null)) || {};
+    let builderName = aboutMe.name || profile.name || "";
+    if (!builderName) builderName = (prompt("Your name for the All Access GITEX Pass leaderboard:") || "").trim();
+    if (!builderName) return;
+    const customFeature = (prompt("What did you add to your app in Stage 5?",
+      "Catchy: clay mascot onboarding, Web NFC cards, swipe triage, people-here swipe, Google sign-in, EN/AR/HI/RU, agent API (/api/leads)") || "").trim();
+    if (!customFeature) return;
+    const btn = $("followup-contest-btn");
+    const label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "⏳ Submitting to Live Wall…";
+    try {
+      const response = await fetch(CONTEST_SUBMISSION_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          builderName,
+          builderCompany: aboutMe.companyRole || profile.company || "",
+          builderGoal: aboutMe.pitch || "",
+          liveAppUrl: location.origin + location.pathname,
+          hostname: location.hostname,
+          customFeature,
+          scannedLeadName: lead.name || "",
+          scannedLeadArabic: lead.nameArabic || "",
+          scannedLeadCompany: lead.company || "",
+          scannedLeadRole: lead.jobTitle || "",
+          scannedLeadNotes: lead.notes || "",
+          followupChannel: channel,
+          followupTone: tone,
+          aiFollowup: message,
+          submittedAt: new Date().toISOString(),
+        }),
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      LC.showToast("🏆 Submitted! Look at the Live Projector Wall!", "success");
+      btn.textContent = "✓ Submitted to Contest Wall!";
+    } catch (error) {
+      LC.showToast(`Couldn't reach the Live Wall (${error.message}). Check your connection.`, "error");
+    } finally {
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.textContent = label;
+      }, 3500);
+    }
+  });
+
+  // ---------------------------------------------------------------- PWA (Stage 6)
+
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+
   // ---------------------------------------------------------------- First run
 
   window.I18N.apply();
